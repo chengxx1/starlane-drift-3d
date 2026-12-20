@@ -1,0 +1,22 @@
+{
+  "name": "starlane-drift-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Starlane Drift 3D - A YouTube Playables-compliant 3D cyber spaceship 3-lane endless runner",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "package:yt": "npm run build && node scripts/package-yt.mjs"
+  },
+  "dependencies": {
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.174.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0"
+  }
+}

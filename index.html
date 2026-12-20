@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Official YouTube Playables SDK v1 MUST be the VERY FIRST script inside <head>; never overwrite window.ytgame -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Starlane Drift 3D</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27bg%27%20x1%3D%270%25%27%20y1%3D%270%25%27%20x2%3D%27100%25%27%20y2%3D%27100%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%230b0824%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%2336094d%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27ship%27%20x1%3D%270%25%27%20y1%3D%270%25%27%20x2%3D%270%25%27%20y2%3D%27100%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23d8ffff%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%2300e5ff%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23ff2bd6%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27url(%23bg)%27%2F%3E%3Cpolygon%20points%3D%2732%2C9%2053%2C48%2039%2C43%2032%2C53%2025%2C43%2011%2C48%27%20fill%3D%27url(%23ship)%27%2F%3E%3Cpolygon%20points%3D%2732%2C18%2037%2C35%2032%2C39%2027%2C35%27%20fill%3D%27%23ffffff%27%2F%3E%3C%2Fsvg%3E"
+    />
+  </head>
+  <body>
+    <div id="app" data-layout="landscape" data-phase="title">
+      <div id="game-canvas-host" aria-label="Starlane Drift 3D WebGL arena"></div>
+
+      <!-- Unified Responsive Top HUD (unique data-testid elements visible on both Desktop & Mobile) -->
+      <header class="hud-top" aria-label="Game status and controls">
+        <div class="hud-row-primary">
+          <div class="brand-chip">
+            <span class="brand-dot" aria-hidden="true"></span>
+            <span class="brand-full">STARLANE DRIFT 3D</span>
+            <span class="brand-short">STARLANE 3D</span>
+          </div>
+
+          <div class="hud-controls">
+            <span
+              class="pill-status"
+              id="hud-audio-status"
+              data-testid="audio-status"
+              aria-live="polite"
+            >
+              SFX ON
+            </span>
+            <button
+              type="button"
+              class="pill-btn"
+              id="btn-bgm"
+              data-testid="bgm-btn"
+              aria-label="Toggle background music"
+            >
+              BGM OFF
+            </button>
+            <button
+              type="button"
+              class="pill-btn pill-icon"
+              id="btn-pause"
+              data-testid="pause-btn"
+              aria-label="Pause game"
+            >
+              ❚❚
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-stats" aria-label="Run statistics">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <strong class="stat-value" id="hud-score" data-testid="score">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">BEST</span>
+            <strong class="stat-value stat-value--gold" id="hud-best" data-testid="best-score">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">DIST</span>
+            <strong class="stat-value stat-value--cyan" id="hud-dist">0m</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Active Combo & Powerup Buff Chips (shown only during active play) -->
+      <div id="hud-buffs" class="hud-buffs" aria-live="polite">
+        <span id="buff-combo" class="buff-pill buff-pill--gold" hidden>x2 COMBO</span>
+        <span id="buff-shield" class="buff-pill buff-pill--cyan" hidden>SHIELD READY</span>
+        <span id="buff-magnet" class="buff-pill buff-pill--magenta" hidden>MAGNET 8.0s</span>
+      </div>
+
+      <!-- Transient Event Callout Banner -->
+      <div id="event-banner" class="event-banner" aria-live="polite"></div>
+
+      <!-- Translucent Title Overlay over Live 3D Animated Warp Highway -->
+      <section id="overlay-title" class="modal-backdrop is-open" data-testid="title-overlay">
+        <div class="modal-card modal-card--title">
+          <div class="modal-kicker">YOUTUBE PLAYABLES · 3D ARCADE</div>
+          <h1 class="modal-title">STARLANE <span>DRIFT 3D</span></h1>
+          <p class="modal-desc">
+            Carve through the neon warp highway, chain glowing Energy Crystals, and vault over
+            crimson laser hurdles at hyper-velocity.
+          </p>
+
+          <div class="title-best-pill">
+            <span>PERSONAL BEST</span>
+            <strong id="title-best-value">0</strong>
+          </div>
+
+          <button type="button" id="btn-play" class="cta-btn" data-testid="play-btn">
+            LAUNCH WARP
+          </button>
+
+          <!-- Unobtrusive control hints shown ONLY on Title overlay -->
+          <div class="title-hints" aria-label="Controls guide">
+            <div class="hint-chip">
+              <span class="hint-key">← → / A D</span>
+              <span class="hint-action">Switch Lane</span>
+            </div>
+            <div class="hint-chip">
+              <span class="hint-key">SPACE / ↑ / W</span>
+              <span class="hint-action">Thruster Jump</span>
+            </div>
+            <div class="hint-chip hint-chip--touch">
+              <span class="hint-key">SWIPE ← → ↑</span>
+              <span class="hint-action">Drift &amp; Jump</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay (Host pause hides & disables Resume + Restart strictly) -->
+      <section id="overlay-pause" class="modal-backdrop modal-backdrop--top" data-testid="pause-overlay">
+        <div class="modal-card">
+          <div class="modal-kicker" id="pause-kicker">STANDBY</div>
+          <h2 class="modal-title">WARP <span>PAUSED</span></h2>
+          <p id="pause-subtext" class="modal-desc">Thrusters locked in neutral drift.</p>
+          <div id="pause-actions" class="modal-actions">
+            <button type="button" id="btn-resume" class="cta-btn" data-testid="resume-btn">
+              RESUME
+            </button>
+            <button type="button" id="btn-pause-restart" class="secondary-btn">
+              RESTART
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="modal-backdrop" data-testid="gameover-overlay">
+        <div class="modal-card">
+          <div class="modal-kicker modal-kicker--danger">HULL BREACH DETECTED</div>
+          <h2 class="modal-title">RUN <span>COMPLETE</span></h2>
+
+          <div class="gameover-stats">
+            <div class="go-stat">
+              <span>SCORE</span>
+              <strong id="final-score">0</strong>
+            </div>
+            <div class="go-stat">
+              <span>BEST</span>
+              <strong id="final-best" class="text-gold">0</strong>
+            </div>
+            <div class="go-stat">
+              <span>DISTANCE</span>
+              <strong id="final-dist" class="text-cyan">0m</strong>
+            </div>
+            <div class="go-stat">
+              <span>CRYSTALS</span>
+              <strong id="final-crystals">0</strong>
+            </div>
+          </div>
+
+          <button type="button" id="btn-replay" class="cta-btn" data-testid="replay-btn">
+            PLAY AGAIN
+          </button>
+          <div class="modal-foot-hint">Press Space or Enter to launch immediately</div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
